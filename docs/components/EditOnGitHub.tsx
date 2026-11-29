@@ -5,8 +5,13 @@ import { usePathname } from "next/navigation";
 const REPO_EDIT_BASE = "https://github.com/Stellar-Hive/stellar-stream-hive-api/edit/main/docs/app";
 const REPO_ISSUE_BASE = "https://github.com/Stellar-Hive/stellar-stream-hive-api/issues/new";
 
+interface EditOnGitHubProps {
+  /** Pre-formatted "Last updated" dates keyed by docs route (e.g. "/docs/streams"). */
+  lastUpdated?: Record<string, string>;
+}
+
 /** Links to the GitHub editor for the current page's source file (`app/<route>/page.mdx`). */
-export default function EditOnGitHub() {
+export default function EditOnGitHub({ lastUpdated }: EditOnGitHubProps) {
   const pathname = usePathname();
   const route = pathname.replace(/\/+$/, "");
   const sourcePath = `docs/app${route}/page.mdx`;

@@ -8,6 +8,12 @@ import Sidebar from "@/components/Sidebar";
 import TechArticleJsonLd from "@/components/TechArticleJsonLd";
 import TestnetBanner from "@/components/TestnetBanner";
 import Toc from "@/components/Toc";
+import { formatLastUpdated, lastUpdatedForRoute } from "@/lib/last-updated";
+import { nav } from "@/lib/nav";
+
+// The "Last updated" date is read from git history at build time, so the docs
+// layout is rendered per request rather than frozen into static HTML.
+export const dynamic = "force-dynamic";
 
 /** Declares a canonical URL for each docs page, derived from its request path. */
 export async function generateMetadata({
@@ -21,6 +27,12 @@ export async function generateMetadata({
 }
 
 export default function DocsLayout({ children }: { children: ReactNode }) {
+  const lastUpdated: Record<string, string> = {};
+  for (const item of nav.flatMap((group) => group.items)) {
+    const date = lastUpdatedForRoute(item.href);
+    if (date) lastUpdated[item.href] = formatLastUpdated(date);
+  }
+
   return (
     <div className="mx-auto flex max-w-7xl flex-col lg:flex-row">
       <TechArticleJsonLd />
