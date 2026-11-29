@@ -38,6 +38,20 @@ function extractText(node: ReactNode): string {
   return "";
 }
 
+/** Shell fence languages whose copied text may carry a `$ ` prompt. */
+const SHELL_LANGUAGES = new Set(["bash", "sh", "shell"]);
+
+/**
+ * Strips a leading `$ ` prompt from every non-empty line, but only when all of
+ * them are prompted -- mixed blocks are left untouched so output lines survive.
+ */
+function stripShellPrompt(text: string): string {
+  const lines = text.split("\n");
+  const nonEmpty = lines.filter((line) => line.trim() !== "");
+  if (nonEmpty.length === 0 || !nonEmpty.every((line) => line.startsWith("$ "))) return text;
+  return lines.map((line) => (line.startsWith("$ ") ? line.slice(2) : line)).join("\n");
+}
+
 /**
  * Parses a `{2,4-6}` line spec into a set of 1-based line numbers. Malformed
  * entries are ignored rather than throwing, so a typo never breaks the build.
@@ -77,7 +91,8 @@ export default function CodeBlock(props: {
   "data-highlight"?: string;
 }) {
   const [copied, setCopied] = useState(false);
-  const { children, "data-title": title, "data-highlight": highlight, ...rest } = props;
+  const [wrap, setWrap] = useState(false);
+  const { children, ...rest } = props;
 
   const codeElement = isValidElement(children) ? (children as ReactElement<{ className?: string; children?: ReactNode }>) : null;
   const className = codeElement?.props.className ?? "";
@@ -85,12 +100,11 @@ export default function CodeBlock(props: {
   const language = match?.[1] ?? "text";
   const label = languageLabel(language);
   const text = extractText(children).replace(/\n$/, "");
-  const highlighted = parseHighlight(highlight);
-  const codeLines = highlighted.size > 0 ? text.split("\n") : null;
+  const copyText = SHELL_LANGUAGES.has(language.toLowerCase()) ? stripShellPrompt(text) : text;
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(copyText);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
@@ -102,45 +116,37 @@ export default function CodeBlock(props: {
   return (
     <div className="group relative my-6 overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
       <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-1.5">
-        <span className="flex min-w-0 items-center gap-2">
-          {title ? (
-            <span className="truncate text-xs font-medium text-slate-200" title={title}>
-              {title}
-            </span>
-          ) : null}
-          <span className="shrink-0 text-xs font-medium text-slate-400">{label}</span>
-        </span>
-        <button
-          type="button"
-          aria-label="Copy code"
-          onClick={handleCopy}
-          className="rounded px-2 py-1 text-xs font-medium text-slate-400 transition hover:bg-slate-800 hover:text-slate-100"
-        >
-          {copied ? "Copied" : "Copy"}
-        </button>
+        <span className="text-xs font-medium text-slate-400">{label}</span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-pressed={wrap}
+            aria-label="Wrap lines"
+            onClick={() => setWrap((value) => !value)}
+            className="rounded px-2 py-1 text-xs font-medium text-slate-400 transition hover:bg-slate-800 hover:text-slate-100"
+          >
+            {wrap ? "Unwrap" : "Wrap"}
+          </button>
+          <button
+            type="button"
+            aria-label="Copy code"
+            onClick={handleCopy}
+            className="rounded px-2 py-1 text-xs font-medium text-slate-400 transition hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+          >
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
         <span className="sr-only" aria-live="polite">
           {copied ? "Code copied to clipboard" : ""}
         </span>
       </div>
-      <pre className="overflow-x-auto p-4 text-sm leading-relaxed text-slate-100" {...rest}>
-        {codeLines ? (
-          <code>
-            {codeLines.map((line, index) => (
-              <span
-                key={index}
-                className={
-                  highlighted.has(index + 1)
-                    ? "block bg-slate-800/70"
-                    : "block"
-                }
-              >
-                {line || " "}
-              </span>
-            ))}
-          </code>
-        ) : (
-          children
-        )}
+      <pre
+        tabIndex={0}
+        aria-label={`${label} code block`}
+        className={`overflow-x-auto p-4 text-sm leading-relaxed text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-400 ${wrap ? "whitespace-pre-wrap" : "whitespace-pre"}`}
+        {...rest}
+      >
+        {children}
       </pre>
     </div>
   );
