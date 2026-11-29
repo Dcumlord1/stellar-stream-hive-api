@@ -6,6 +6,7 @@ import Details from "@/components/Details";
 import Figure from "@/components/Figure";
 import HeadingAnchor from "@/components/HeadingAnchor";
 import StreamingCalculator from "@/components/StreamingCalculator";
+import Tabs, { Tab } from "@/components/Tabs";
 
 /**
  * Global overrides applied to every MDX doc page. `CalloutBox` and `ApiEndpoint`
@@ -13,7 +14,8 @@ import StreamingCalculator from "@/components/StreamingCalculator";
  * they take props (variant, method, path) that a blanket override can't supply.
  * `Figure` is exported here so diagrams have a consistent accessible wrapper
  * without an explicit import on every page. `Details` is exported here too, for
- * collapsible reference blocks.
+ * collapsible reference blocks. `Tabs`/`Tab` are exported for multi-language
+ * examples that share one section. `Steps` is exported for numbered procedures.
  */
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
@@ -40,6 +42,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     ),
     Figure,
     Details,
+    Steps,
     StreamingCalculator,
     // h2/h3 get a copy-link button that copies the absolute section URL.
     h2: (props) => <HeadingAnchor as="h2" {...props} />,
