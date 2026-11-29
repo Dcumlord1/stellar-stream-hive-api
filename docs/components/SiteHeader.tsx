@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import SearchDialog from "@/components/SearchDialog";
 import ThemeToggle from "@/components/ThemeToggle";
 
 const FOCUS =
@@ -113,6 +114,7 @@ export default function SiteHeader() {
             {repo.label}
           </a>
         ))}
+        <SearchDialog />
         <ThemeToggle />
       </nav>
       {open ? (
