@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import BackToTop from "@/components/BackToTop";
 import SiteHeader from "@/components/SiteHeader";
 
 import "./globals.css";
@@ -17,6 +18,7 @@ const description =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  alternates: { canonical: "/" },
   title,
   description,
   openGraph: {
@@ -51,6 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <SiteHeader />
         {children}
+        <BackToTop />
       </body>
     </html>
   );
