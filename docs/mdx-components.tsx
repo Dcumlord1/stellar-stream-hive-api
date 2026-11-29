@@ -4,7 +4,7 @@ import type { MDXComponents } from "mdx/types";
 import CodeBlock from "@/components/CodeBlock";
 import Details from "@/components/Details";
 import Figure from "@/components/Figure";
-import Steps from "@/components/Steps";
+import HeadingAnchor from "@/components/HeadingAnchor";
 import StreamingCalculator from "@/components/StreamingCalculator";
 import Tabs, { Tab } from "@/components/Tabs";
 
@@ -44,8 +44,9 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     Details,
     Steps,
     StreamingCalculator,
-    Tabs,
-    Tab,
+    // h2/h3 get a copy-link button that copies the absolute section URL.
+    h2: (props) => <HeadingAnchor as="h2" {...props} />,
+    h3: (props) => <HeadingAnchor as="h3" {...props} />,
     ...components,
   };
 }
